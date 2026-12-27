@@ -1,10 +1,10 @@
-name: Build Monochrome
+name: Build Monochrome 1.5
 
 on:
   push:
     branches: [main]
     paths:
-      - 'monochrome-1_21_1-source-v1_4.zip'
+      - 'monochrome-1_21_1-source-v1_5.zip'
       - '.github/workflows/build-monochrome.yml'
   workflow_dispatch:
 
@@ -17,23 +17,23 @@ concurrency:
 
 jobs:
   build:
-    name: Build NeoForge 1.21.1 mod
+    name: Build Monochrome 1.5 NeoForge 1.21.1 mod
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Extract source archive
+      - name: Extract v1.5 source archive
         shell: bash
         run: |
           set -euo pipefail
-          test -f "$GITHUB_WORKSPACE/monochrome-1_21_1-source-v1_4.zip"
+          test -f "$GITHUB_WORKSPACE/monochrome-1_21_1-source-v1_5.zip"
           mkdir -p "$GITHUB_WORKSPACE/source/monochrome-src"
-          unzip -q "$GITHUB_WORKSPACE/monochrome-1_21_1-source-v1_4.zip" -d "$GITHUB_WORKSPACE/source/monochrome-src"
+          unzip -q "$GITHUB_WORKSPACE/monochrome-1_21_1-source-v1_5.zip" -d "$GITHUB_WORKSPACE/source/monochrome-src"
           BUILD_FILE="$(find "$GITHUB_WORKSPACE/source/monochrome-src" -type f -name build.gradle -print -quit)"
           if [[ -z "$BUILD_FILE" ]]; then
-            echo "::error::No build.gradle was found in the source archive."
+            echo "::error::No build.gradle was found in the v1.5 source archive."
             exit 1
           fi
           PROJECT_DIR="$(dirname "$BUILD_FILE")"
@@ -77,7 +77,7 @@ jobs:
           set -euo pipefail
           gradle --project-dir "$PROJECT_DIR" clean build --no-daemon --stacktrace
 
-      - name: Prepare direct JAR
+      - name: Prepare direct v1.5 JAR
         shell: bash
         run: |
           set -euo pipefail
@@ -94,24 +94,24 @@ jobs:
             exit 1
           fi
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          cp "${JARS[0]}" "$GITHUB_WORKSPACE/dist/Monochrome-1.21.1-NeoForge.jar"
-          sha256sum "$GITHUB_WORKSPACE/dist/Monochrome-1.21.1-NeoForge.jar"
+          cp "${JARS[0]}" "$GITHUB_WORKSPACE/dist/Monochrome-1.5-1.21.1-NeoForge.jar"
+          sha256sum "$GITHUB_WORKSPACE/dist/Monochrome-1.5-1.21.1-NeoForge.jar"
 
-      - name: Upload JAR artifact
+      - name: Upload v1.5 JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Monochrome-1.21.1-NeoForge
-          path: dist/Monochrome-1.21.1-NeoForge.jar
+          name: Monochrome-1.5-1.21.1-NeoForge
+          path: dist/Monochrome-1.5-1.21.1-NeoForge.jar
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish direct JAR download
+      - name: Publish direct v1.5 JAR download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: monochrome-build-${{ github.run_number }}
-          name: Monochrome 1.21.1 build #${{ github.run_number }}
+          tag_name: monochrome-1.5-build-${{ github.run_number }}
+          name: Monochrome 1.5 | NeoForge 1.21.1 build #${{ github.run_number }}
           draft: false
           prerelease: true
-          files: dist/Monochrome-1.21.1-NeoForge.jar
+          files: dist/Monochrome-1.5-1.21.1-NeoForge.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
